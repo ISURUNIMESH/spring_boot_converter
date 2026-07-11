@@ -1,0 +1,56 @@
+services:
+  mongodb-temp:
+    image: mongo:7
+    container_name: converter-mongodb-temp
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_temp_data:/data/db
+
+  mongodb-currency:
+    image: mongo:7
+    container_name: converter-mongodb-currency
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_currency_data:/data/db
+
+  backend:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: converter-backend
+    env_file:
+      - .env
+    environment:
+      SPRING_DATA_MONGODB_TEMPERATURE_URI: mongodb://mongodb-temp:27017
+      SPRING_DATA_MONGODB_CURRENCY_URI: mongodb://mongodb-currency:27017
+      SPRING_DATA_MONGODB_TEMPERATURE_DATABASE: temp_db
+      SPRING_DATA_MONGODB_CURRENCY_DATABASE: currency_db
+      SERVER_PORT: 8081
+      APP_FRONTEND_URL: http://localhost:3000
+      APP_ALLOWED_ORIGIN: http://localhost:3000
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongodb-temp
+      - mongodb-currency
+
+  web-client:
+    build:
+      context: ./web-client
+      dockerfile: Dockerfile
+    container_name: converter-web-client
+    environment:
+      PORT: 3000
+      BACKEND_URL: http://backend:8081
+      API_BASE: http://localhost:8081
+      API_KEY: ${APP_DEFAULT_API_KEY:-SUPER-SECRET-DEV-KEY-123}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_temp_data:
+  mongo_currency_data:

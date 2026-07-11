@@ -1,0 +1,14 @@
+{
+  "name": "converter-web-client",
+  "version": "1.0.0",
+  "description": "Unified currency and temperature converter UI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

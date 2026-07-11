@@ -1,0 +1,451 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperature Converter</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg2: #12263d;
+      --panel: rgba(10, 18, 33, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --warning: #fbbf24;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.24), transparent 30%),
+        radial-gradient(circle at right, rgba(34, 197, 94, 0.18), transparent 26%),
+        linear-gradient(160deg, var(--bg), var(--bg2));
+    }
+    .shell { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 40px; }
+    .topbar, .grid { display: grid; gap: 20px; }
+    .topbar { grid-template-columns: 1.2fr 0.8fr; align-items: stretch; margin-bottom: 20px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .hero { padding: 28px; position: relative; overflow: hidden; }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: auto -40px -70px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 65%);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #dbeafe;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 4vw, 3.5rem); margin: 14px 0 10px; line-height: 1.05; }
+    .hero p { color: var(--muted); line-height: 1.7; max-width: 62ch; }
+    .auth-box { padding: 24px; display: grid; align-content: start; gap: 14px; }
+    .profile { display: flex; gap: 14px; align-items: center; }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.16);
+    }
+    .name { font-size: 1.1rem; font-weight: 800; }
+    .email { color: var(--muted); font-size: 0.95rem; word-break: break-word; }
+    .auth-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.45; transform: none; filter: grayscale(0.2); }
+    .primary { background: linear-gradient(90deg, var(--accent), #818cf8); color: #08111d; }
+    .secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .good { color: #bbf7d0; }
+    .hint { color: var(--warning); font-weight: 700; min-height: 24px; }
+    .grid { grid-template-columns: 1fr 1fr 1fr; }
+    .panel { padding: 22px; }
+    .panel h2 { margin-bottom: 16px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 6px; font-weight: 700; color: #dbeafe; }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      outline: none;
+    }
+    input::placeholder { color: #94a3b8; }
+    .message {
+      margin-top: 14px;
+      min-height: 86px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .message.ok { color: #dcfce7; }
+    .message.err { color: #fecaca; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
+    th { color: #bfdbfe; }
+    .footer-note { margin-top: 12px; color: var(--muted); font-size: 0.92rem; }
+    .login-note { color: var(--warning); font-weight: 800; font-size: 1rem; }
+    @media (max-width: 960px) {
+      .topbar, .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="topbar">
+      <div class="card hero">
+        <div class="eyebrow">Google authenticated temperature studio</div>
+        <h1>Temperature conversion, history, and safety checks with session-based Google login.</h1>
+        <p>Only signed-in users can convert temperatures, review history, and run safety checks. The page uses cookies and authenticated API requests against the Spring Boot backend on port 8081.</p>
+      </div>
+      <div class="card auth-box">
+        <div class="profile">
+          <img id="profilePicture" class="avatar" alt="Google profile picture">
+          <div>
+            <div id="profileName" class="name">Not signed in</div>
+            <div id="profileEmail" class="email">Please sign in with Google first.</div>
+          </div>
+        </div>
+        <div id="authStatus" class="hint">Please sign in with Google first.</div>
+        <div class="auth-actions">
+          <button id="loginButton" class="primary" type="button">Sign In with Google</button>
+          <button id="logoutButton" class="secondary" type="button" disabled>Logout</button>
+        </div>
+        <div id="welcomeLine" class="good"></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card panel">
+        <h2>Temperature Conversion</h2>
+        <div class="field">
+          <label for="value">Temperature</label>
+          <input id="value" type="number" placeholder="Enter temperature" disabled>
+        </div>
+        <div class="field">
+          <label for="unit">Input unit</label>
+          <select id="unit" disabled>
+            <option value="CELSIUS">Celsius</option>
+            <option value="FAHRENHEIT">Fahrenheit</option>
+            <option value="KELVIN">Kelvin</option>
+          </select>
+        </div>
+        <div class="auth-actions">
+          <button id="convertButton" class="primary" type="button" disabled>Convert</button>
+          <button id="clearButton" class="secondary" type="button" disabled>Clear</button>
+        </div>
+        <div id="convertMessage" class="message">
+          <div class="login-note">Please sign in with Google first.</div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2>Safety Check</h2>
+        <div class="field">
+          <label for="safetyValue">Temperature</label>
+          <input id="safetyValue" type="number" placeholder="Enter temperature" disabled>
+        </div>
+        <div class="field">
+          <label for="safetyUnit">Unit</label>
+          <select id="safetyUnit" disabled>
+            <option value="CELSIUS">Celsius</option>
+            <option value="FAHRENHEIT">Fahrenheit</option>
+            <option value="KELVIN">Kelvin</option>
+          </select>
+        </div>
+        <button id="safetyButton" class="primary" type="button" disabled>Run Safety Check</button>
+        <div id="safetyMessage" class="message">
+          <div class="login-note">Please sign in with Google first.</div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2>History</h2>
+        <button id="historyButton" class="primary" type="button" disabled>Load History</button>
+        <div class="footer-note">Converted results are stored in MongoDB and returned from the backend when you are authenticated.</div>
+        <div id="historyMessage" class="message">
+          <div class="login-note">Please sign in with Google first.</div>
+        </div>
+        <div class="table-wrap" id="historyTableWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = 'http://localhost:8081';
+    const loginButton = document.getElementById('loginButton');
+    const logoutButton = document.getElementById('logoutButton');
+    const convertButton = document.getElementById('convertButton');
+    const clearButton = document.getElementById('clearButton');
+    const historyButton = document.getElementById('historyButton');
+    const safetyButton = document.getElementById('safetyButton');
+
+    const convertMessage = document.getElementById('convertMessage');
+    const safetyMessage = document.getElementById('safetyMessage');
+    const historyMessage = document.getElementById('historyMessage');
+    const historyTableWrap = document.getElementById('historyTableWrap');
+    const authStatus = document.getElementById('authStatus');
+    const welcomeLine = document.getElementById('welcomeLine');
+
+    const profilePicture = document.getElementById('profilePicture');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+
+    const fields = ['value', 'unit', 'safetyValue', 'safetyUnit'].map((id) => document.getElementById(id));
+
+    function setMessage(el, html, kind = '') {
+      el.className = `message ${kind}`.trim();
+      el.innerHTML = html;
+    }
+
+    function setLoggedOutState() {
+      profilePicture.removeAttribute('src');
+      profilePicture.alt = 'Google profile picture';
+      profileName.textContent = 'Not signed in';
+      profileEmail.textContent = 'Please sign in with Google first.';
+      authStatus.textContent = 'Please sign in with Google first.';
+      welcomeLine.textContent = '';
+      loginButton.disabled = false;
+      logoutButton.disabled = true;
+      fields.forEach((field) => field.disabled = true);
+      convertButton.disabled = true;
+      clearButton.disabled = true;
+      historyButton.disabled = true;
+      safetyButton.disabled = true;
+      setMessage(convertMessage, '<div class="login-note">Please sign in with Google first.</div>');
+      setMessage(historyMessage, '<div class="login-note">Please sign in with Google first.</div>');
+      setMessage(safetyMessage, '<div class="login-note">Please sign in with Google first.</div>');
+      historyTableWrap.innerHTML = '';
+    }
+
+    function setLoggedInState(user) {
+      profilePicture.src = user.picture || '';
+      profilePicture.alt = user.name || 'Google profile picture';
+      profileName.textContent = user.name || 'Signed in user';
+      profileEmail.textContent = user.email || '';
+      authStatus.textContent = 'Authenticated session active.';
+      welcomeLine.textContent = `Welcome ${user.name || 'user'}`;
+      loginButton.disabled = true;
+      logoutButton.disabled = false;
+      fields.forEach((field) => field.disabled = false);
+      convertButton.disabled = false;
+      clearButton.disabled = false;
+      historyButton.disabled = false;
+      safetyButton.disabled = false;
+    }
+
+    async function apiFetch(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, {
+        credentials: 'include',
+        ...options,
+        headers: {
+          ...(options.headers || {})
+        }
+      });
+    }
+
+    async function refreshAuth() {
+      try {
+        const response = await apiFetch('/api/auth/me');
+        if (response.status === 401) {
+          setLoggedOutState();
+          return null;
+        }
+        const user = await response.json();
+        if (response.ok && user.authenticated) {
+          setLoggedInState(user);
+          if (new URLSearchParams(window.location.search).get('login') === 'success') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          return user;
+        }
+      } catch (error) {
+        console.error('Auth refresh failed', error);
+      }
+      setLoggedOutState();
+      return null;
+    }
+
+    function syncLoginStateFromUrl() {
+      const loginStatus = new URLSearchParams(window.location.search).get('login');
+      if (loginStatus === 'success') {
+        refreshAuth();
+        return;
+      }
+      if (loginStatus === 'error') {
+        setLoggedOutState();
+        authStatus.textContent = 'Google sign-in failed. Please try again.';
+        return;
+      }
+      setLoggedOutState();
+    }
+
+    function buildQuery(params) {
+      return new URLSearchParams(params).toString();
+    }
+
+    async function convertTemperature() {
+      if (convertButton.disabled) return;
+      const value = document.getElementById('value').value;
+      const unit = document.getElementById('unit').value;
+
+      if (!value) {
+        setMessage(convertMessage, '<div>Please enter a temperature.</div>', 'err');
+        return;
+      }
+
+      setMessage(convertMessage, '<div>Converting temperature...</div>');
+      try {
+        const response = await apiFetch(`/api/temperatures/convert?${buildQuery({ value, unit })}`, {
+          method: 'POST'
+        });
+        if (response.status === 401 || response.status === 403) {
+          setLoggedOutState();
+          throw new Error('Please sign in with Google first.');
+        }
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || data.error || 'Conversion failed.');
+        }
+        setMessage(convertMessage, `
+          <div><strong>Input:</strong> ${data.inputTemperature} ${data.inputUnit}</div>
+          <div><strong>Output:</strong> ${data.outputTemperature} ${data.outputUnit}</div>
+          <div><strong>Timestamp:</strong> ${data.timestamp}</div>
+        `, 'ok');
+      } catch (error) {
+        setMessage(convertMessage, `<div>${error.message}</div>`, 'err');
+      }
+    }
+
+    async function loadHistory() {
+      if (historyButton.disabled) return;
+      setMessage(historyMessage, '<div>Loading history...</div>');
+      historyTableWrap.innerHTML = '';
+      try {
+        const response = await apiFetch('/api/temperatures/history');
+        if (response.status === 401 || response.status === 403) {
+          setLoggedOutState();
+          throw new Error('Please sign in with Google first.');
+        }
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || data.error || 'Failed to load history.');
+        }
+        if (!data.length) {
+          setMessage(historyMessage, '<div>No history records found.</div>');
+          return;
+        }
+        setMessage(historyMessage, '<div>History loaded successfully.</div>', 'ok');
+        historyTableWrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Input</th>
+                <th>Output</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map((row) => `
+                <tr>
+                  <td>${row.inputTemperature} ${row.inputUnit}</td>
+                  <td>${row.outputTemperature} ${row.outputUnit}</td>
+                  <td>${row.timestamp}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (error) {
+        setMessage(historyMessage, `<div>${error.message}</div>`, 'err');
+      }
+    }
+
+    async function runSafetyCheck() {
+      if (safetyButton.disabled) return;
+      const value = document.getElementById('safetyValue').value;
+      const unit = document.getElementById('safetyUnit').value;
+      if (!value) {
+        setMessage(safetyMessage, '<div>Please enter a temperature.</div>', 'err');
+        return;
+      }
+      setMessage(safetyMessage, '<div>Checking safety...</div>');
+      try {
+        const response = await apiFetch(`/api/temperatures/safety-check?${buildQuery({ value, unit })}`);
+        if (response.status === 401 || response.status === 403) {
+          setLoggedOutState();
+          throw new Error('Please sign in with Google first.');
+        }
+        const text = await response.text();
+        if (!response.ok) {
+          throw new Error(text || 'Safety check failed.');
+        }
+        setMessage(safetyMessage, `<div>${text}</div>`, 'ok');
+      } catch (error) {
+        setMessage(safetyMessage, `<div>${error.message}</div>`, 'err');
+      }
+    }
+
+    async function logout() {
+      try {
+        await apiFetch('/logout', { method: 'POST' });
+      } finally {
+        window.location.href = 'http://localhost:3000/';
+      }
+    }
+
+    function clearFields() {
+      document.getElementById('value').value = '';
+      document.getElementById('safetyValue').value = '';
+      setMessage(convertMessage, '<div>Please sign in with Google first.</div>');
+      setMessage(safetyMessage, '<div>Please sign in with Google first.</div>');
+    }
+
+    loginButton.addEventListener('click', () => {
+      window.location.href = `${API_BASE}/oauth2/authorization/google`;
+    });
+    logoutButton.addEventListener('click', logout);
+    convertButton.addEventListener('click', convertTemperature);
+    historyButton.addEventListener('click', loadHistory);
+    safetyButton.addEventListener('click', runSafetyCheck);
+    clearButton.addEventListener('click', clearFields);
+
+    syncLoginStateFromUrl();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+target
+.git
+.agents
+.mvn/wrapper/maven-wrapper.jar
+temp-converter-web-client/node_modules
+temp-converter-web-client/.git

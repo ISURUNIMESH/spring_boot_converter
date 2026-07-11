@@ -1,0 +1,11 @@
+target
+.git
+.idea
+.vscode
+.agents
+.codex
+currency-web-client/node_modules
+currency-web-client/.git
+currency-web-client/.idea
+currency-web-client/.vscode
+currency-web-client/target

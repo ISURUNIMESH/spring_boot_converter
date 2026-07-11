@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: currency-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: currency-backend
+    depends_on:
+      - mongo
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/currency_db
+      SERVER_PORT: 8082
+    ports:
+      - "8082:8082"
+
+  web-client:
+    build:
+      context: ./currency-web-client
+      dockerfile: Dockerfile
+    container_name: currency-web-client
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8082
+    ports:
+      - "3001:3001"
+
+volumes:
+  mongo_data:

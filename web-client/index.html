@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Converter Platform</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg2: #12263d;
+      --panel: rgba(10, 18, 33, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #39d98a;
+      --accent3: #4d7cff;
+      --warning: #fbbf24;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.24), transparent 30%),
+        radial-gradient(circle at right, rgba(57, 217, 138, 0.18), transparent 26%),
+        linear-gradient(160deg, var(--bg), var(--bg2));
+    }
+    .page-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .sidebar {
+      padding: 24px 18px;
+      background: rgba(4, 10, 20, 0.85);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .brand { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; }
+    .brand span { color: var(--accent2); }
+    .nav-list { display: grid; gap: 8px; }
+    .nav-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .nav-item.active, .nav-item:hover {
+      background: rgba(77, 124, 255, 0.16);
+      color: var(--text);
+    }
+    .sidebar-card {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(77, 124, 255, 0.25), rgba(57, 217, 138, 0.18));
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .main { padding: 28px; display: grid; gap: 20px; align-content: start; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .topbar { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    .hero { padding: 28px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #dbeafe;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin: 14px 0 10px; line-height: 1.1; }
+    .hero p, .muted { color: var(--muted); line-height: 1.7; }
+    .auth-box { padding: 24px; display: grid; gap: 14px; }
+    .profile { display: flex; gap: 14px; align-items: center; }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.16);
+    }
+    .name { font-size: 1.1rem; font-weight: 800; }
+    .email { color: var(--muted); font-size: 0.95rem; word-break: break-word; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none; border-radius: 14px; padding: 12px 16px; font-weight: 800;
+      cursor: pointer; transition: transform .15s ease, opacity .15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.45; transform: none; }
+    .primary { background: linear-gradient(90deg, var(--accent), #818cf8); color: #08111d; }
+    .secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .good { color: #bbf7d0; }
+    .hint { color: var(--warning); font-weight: 700; min-height: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    .panel { padding: 22px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 6px; font-weight: 700; color: #dbeafe; }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06); color: var(--text); outline: none;
+    }
+    .message {
+      margin-top: 14px; min-height: 86px; padding: 14px; border-radius: 16px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .message.ok { color: #dcfce7; }
+    .message.err { color: #fecaca; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: top; }
+    th { color: #bfdbfe; }
+    .login-note { color: var(--warning); font-weight: 800; }
+    .section { display: none; }
+    .section.active { display: grid; gap: 20px; }
+    .field-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+    .swap-btn {
+      width: 44px; height: 44px; border: 0; border-radius: 50%;
+      background: rgba(77, 124, 255, 0.2); color: var(--text); cursor: pointer; font-size: 1.1rem;
+    }
+    .result-box {
+      padding: 13px; border-radius: 12px; background: rgba(57, 217, 138, 0.12);
+      border: 1px solid rgba(57, 217, 138, 0.25); min-height: 72px;
+    }
+    .status-pill {
+      margin-top: 12px; padding: 14px; border-radius: 14px;
+      background: rgba(77, 124, 255, 0.14); border: 1px solid rgba(77, 124, 255, 0.22); min-height: 56px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 600; }
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .topbar, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside class="sidebar">
+      <div class="brand">Converter<span>Hub</span></div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-section="temperature">Temperature</button>
+        <button class="nav-item" data-section="currency">Currency</button>
+      </nav>
+      <div class="sidebar-card">
+        Unified platform for temperature (Google OAuth) and currency (API key) conversions.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div class="card hero">
+          <div class="eyebrow">All-in-one converter studio</div>
+          <h1 id="pageTitle">Temperature conversion, history, and safety checks</h1>
+          <p id="pageSubtitle">Sign in with Google to use temperature tools. Currency conversion works via the proxied API key.</p>
+        </div>
+        <div class="card auth-box">
+          <div class="profile">
+            <img id="profilePicture" class="avatar" alt="Profile">
+            <div>
+              <div id="profileName" class="name">Not signed in</div>
+              <div id="profileEmail" class="email">Google login required for temperature features.</div>
+            </div>
+          </div>
+          <div id="authStatus" class="hint">Please sign in with Google for temperature tools.</div>
+          <div class="actions">
+            <button id="loginButton" class="primary" type="button">Sign In with Google</button>
+            <button id="logoutButton" class="secondary" type="button" disabled>Logout</button>
+          </div>
+          <div id="welcomeLine" class="good"></div>
+        </div>
+      </section>
+
+      <div id="temperatureSection" class="section active">
+        <div class="grid-3">
+          <div class="card panel">
+            <h2>Temperature Conversion</h2>
+            <div class="field"><label for="value">Temperature</label><input id="value" type="number" placeholder="Enter temperature" disabled></div>
+            <div class="field">
+              <label for="unit">Input unit</label>
+              <select id="unit" disabled>
+                <option value="CELSIUS">Celsius</option>
+                <option value="FAHRENHEIT">Fahrenheit</option>
+                <option value="KELVIN">Kelvin</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button id="convertButton" class="primary" type="button" disabled>Convert</button>
+              <button id="clearButton" class="secondary" type="button" disabled>Clear</button>
+            </div>
+            <div id="convertMessage" class="message"><div class="login-note">Please sign in with Google first.</div></div>
+          </div>
+          <div class="card panel">
+            <h2>Safety Check</h2>
+            <div class="field"><label for="safetyValue">Temperature</label><input id="safetyValue" type="number" disabled></div>
+            <div class="field">
+              <label for="safetyUnit">Unit</label>
+              <select id="safetyUnit" disabled>
+                <option value="CELSIUS">Celsius</option>
+                <option value="FAHRENHEIT">Fahrenheit</option>
+                <option value="KELVIN">Kelvin</option>
+              </select>
+            </div>
+            <button id="safetyButton" class="primary" type="button" disabled>Run Safety Check</button>
+            <div id="safetyMessage" class="message"><div class="login-note">Please sign in with Google first.</div></div>
+          </div>
+          <div class="card panel">
+            <h2>History</h2>
+            <button id="historyButton" class="primary" type="button" disabled>Load History</button>
+            <div id="historyMessage" class="message"><div class="login-note">Please sign in with Google first.</div></div>
+            <div class="table-wrap" id="historyTableWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="currencySection" class="section">
+        <div class="grid-2">
+          <div class="card panel">
+            <div class="panel-head"><span>Quick converter</span><span class="eyebrow">USD / LKR</span></div>
+            <div class="field"><label for="amount">Amount</label><input id="amount" type="number" value="1000" min="1" step="any"></div>
+            <div class="field-row">
+              <div><label for="fromCurrency">From</label><select id="fromCurrency"></select></div>
+              <button id="swapBtn" class="swap-btn" title="Swap">⇄</button>
+              <div><label for="toCurrency">To</label><select id="toCurrency"></select></div>
+            </div>
+            <button id="convertBtn" class="primary" type="button">Convert now</button>
+            <div id="result" class="result-box">Select currencies and press convert.</div>
+          </div>
+          <div class="card panel">
+            <div class="panel-head"><span>Rate status</span><button id="checkStatusBtn" class="secondary" type="button">Check</button></div>
+            <div class="field"><label for="statusAmount">USD Amount</label><input id="statusAmount" type="number" value="1000" min="1"></div>
+            <div id="statusCard" class="status-pill">Status message will appear here.</div>
+            <div class="field" style="margin-top:14px">
+              <label for="filterCurrency">Filter history by currency</label>
+              <select id="filterCurrency"><option value="USD">USD</option><option value="LKR">LKR</option></select>
+            </div>
+            <button id="filterHistoryBtn" class="secondary" type="button" style="margin-top:10px">Filter History</button>
+          </div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><span>Currency history</span><span class="muted">MongoDB</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>USD</th><th>Rate</th><th>LKR</th><th>From</th><th>To</th><th>Date</th></tr></thead>
+              <tbody id="historyTableBody"><tr><td colspan="6" class="muted">No history loaded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let API_BASE = 'http://localhost:8081';
+
+    const currencies = [
+      { code: 'USD', name: 'US Dollar' }, { code: 'EUR', name: 'Euro' },
+      { code: 'GBP', name: 'British Pound' }, { code: 'JPY', name: 'Japanese Yen' },
+      { code: 'INR', name: 'Indian Rupee' }, { code: 'LKR', name: 'Sri Lankan Rupee' },
+      { code: 'AUD', name: 'Australian Dollar' }, { code: 'CAD', name: 'Canadian Dollar' }
+    ];
+
+    const ratesToUSD = { USD: 1, EUR: 1.08, GBP: 1.27, JPY: 0.00635, INR: 0.012, LKR: 0.00321, AUD: 0.65, CAD: 0.74 };
+
+    const navItems = document.querySelectorAll('.nav-item');
+    const tempFields = ['value', 'unit', 'safetyValue', 'safetyUnit'].map((id) => document.getElementById(id));
+
+    function setMessage(el, html, kind = '') {
+      el.className = `message ${kind}`.trim();
+      el.innerHTML = html;
+    }
+
+    function showSection(name) {
+      document.getElementById('temperatureSection').classList.toggle('active', name === 'temperature');
+      document.getElementById('currencySection').classList.toggle('active', name === 'currency');
+      navItems.forEach((item) => item.classList.toggle('active', item.dataset.section === name));
+      document.getElementById('pageTitle').textContent = name === 'temperature'
+        ? 'Temperature conversion, history, and safety checks'
+        : 'Currency conversion, rate status, and history';
+      document.getElementById('pageSubtitle').textContent = name === 'temperature'
+        ? 'Sign in with Google to convert temperatures and run safety checks.'
+        : 'Convert USD/LKR and review exchange history via the unified API.';
+    }
+
+    navItems.forEach((item) => item.addEventListener('click', () => showSection(item.dataset.section)));
+
+    async function loadConfig() {
+      try {
+        const response = await fetch('/api/config');
+        if (response.ok) {
+          const config = await response.json();
+          API_BASE = config.apiBase || API_BASE;
+        }
+      } catch (e) { console.warn('Using default API base', API_BASE); }
+    }
+
+    function setLoggedOutState() {
+      document.getElementById('profilePicture').removeAttribute('src');
+      document.getElementById('profileName').textContent = 'Not signed in';
+      document.getElementById('profileEmail').textContent = 'Google login required for temperature features.';
+      document.getElementById('authStatus').textContent = 'Please sign in with Google for temperature tools.';
+      document.getElementById('welcomeLine').textContent = '';
+      document.getElementById('loginButton').disabled = false;
+      document.getElementById('logoutButton').disabled = true;
+      tempFields.forEach((f) => f.disabled = true);
+      ['convertButton', 'clearButton', 'historyButton', 'safetyButton'].forEach((id) => document.getElementById(id).disabled = true);
+      setMessage(document.getElementById('convertMessage'), '<div class="login-note">Please sign in with Google first.</div>');
+      setMessage(document.getElementById('historyMessage'), '<div class="login-note">Please sign in with Google first.</div>');
+      setMessage(document.getElementById('safetyMessage'), '<div class="login-note">Please sign in with Google first.</div>');
+      document.getElementById('historyTableWrap').innerHTML = '';
+    }
+
+    function setLoggedInState(user) {
+      document.getElementById('profilePicture').src = user.picture || '';
+      document.getElementById('profileName').textContent = user.name || 'Signed in user';
+      document.getElementById('profileEmail').textContent = user.email || '';
+      document.getElementById('authStatus').textContent = 'Authenticated session active.';
+      document.getElementById('welcomeLine').textContent = `Welcome ${user.name || 'user'}`;
+      document.getElementById('loginButton').disabled = true;
+      document.getElementById('logoutButton').disabled = false;
+      tempFields.forEach((f) => f.disabled = false);
+      ['convertButton', 'clearButton', 'historyButton', 'safetyButton'].forEach((id) => document.getElementById(id).disabled = false);
+    }
+
+    async function apiFetch(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, { credentials: 'include', ...options, headers: { ...(options.headers || {}) } });
+    }
+
+    async function refreshAuth() {
+      try {
+        const response = await apiFetch('/api/auth/me');
+        if (response.status === 401) { setLoggedOutState(); return null; }
+        const user = await response.json();
+        if (response.ok && user.authenticated) {
+          setLoggedInState(user);
+          if (new URLSearchParams(window.location.search).get('login') === 'success') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          return user;
+        }
+      } catch (e) { console.error('Auth refresh failed', e); }
+      setLoggedOutState();
+      return null;
+    }
+
+    function buildQuery(params) { return new URLSearchParams(params).toString(); }
+
+    async function convertTemperature() {
+      const value = document.getElementById('value').value;
+      const unit = document.getElementById('unit').value;
+      if (!value) { setMessage(document.getElementById('convertMessage'), '<div>Please enter a temperature.</div>', 'err'); return; }
+      setMessage(document.getElementById('convertMessage'), '<div>Converting...</div>');
+      try {
+        const response = await apiFetch(`/api/temperatures/convert?${buildQuery({ value, unit })}`, { method: 'POST' });
+        if (response.status === 401 || response.status === 403) { setLoggedOutState(); throw new Error('Please sign in with Google first.'); }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || data.error || 'Conversion failed.');
+        setMessage(document.getElementById('convertMessage'), `
+          <div><strong>Input:</strong> ${data.inputTemperature} ${data.inputUnit}</div>
+          <div><strong>Output:</strong> ${data.outputTemperature} ${data.outputUnit}</div>
+          <div><strong>Timestamp:</strong> ${data.timestamp}</div>`, 'ok');
+      } catch (e) { setMessage(document.getElementById('convertMessage'), `<div>${e.message}</div>`, 'err'); }
+    }
+
+    async function loadTempHistory() {
+      setMessage(document.getElementById('historyMessage'), '<div>Loading history...</div>');
+      document.getElementById('historyTableWrap').innerHTML = '';
+      try {
+        const response = await apiFetch('/api/temperatures/history');
+        if (response.status === 401 || response.status === 403) { setLoggedOutState(); throw new Error('Please sign in with Google first.'); }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Failed to load history.');
+        if (!data.length) { setMessage(document.getElementById('historyMessage'), '<div>No history records found.</div>'); return; }
+        setMessage(document.getElementById('historyMessage'), '<div>History loaded.</div>', 'ok');
+        document.getElementById('historyTableWrap').innerHTML = `
+          <table><thead><tr><th>Input</th><th>Output</th><th>Timestamp</th></tr></thead><tbody>
+          ${data.map((row) => `<tr><td>${row.inputTemperature} ${row.inputUnit}</td><td>${row.outputTemperature} ${row.outputUnit}</td><td>${row.timestamp}</td></tr>`).join('')}
+          </tbody></table>`;
+      } catch (e) { setMessage(document.getElementById('historyMessage'), `<div>${e.message}</div>`, 'err'); }
+    }
+
+    async function runSafetyCheck() {
+      const value = document.getElementById('safetyValue').value;
+      const unit = document.getElementById('safetyUnit').value;
+      if (!value) { setMessage(document.getElementById('safetyMessage'), '<div>Please enter a temperature.</div>', 'err'); return; }
+      setMessage(document.getElementById('safetyMessage'), '<div>Checking safety...</div>');
+      try {
+        const response = await apiFetch(`/api/temperatures/safety-check?${buildQuery({ value, unit })}`);
+        if (response.status === 401 || response.status === 403) { setLoggedOutState(); throw new Error('Please sign in with Google first.'); }
+        const text = await response.text();
+        if (!response.ok) throw new Error(text || 'Safety check failed.');
+        setMessage(document.getElementById('safetyMessage'), `<div>${text}</div>`, 'ok');
+      } catch (e) { setMessage(document.getElementById('safetyMessage'), `<div>${e.message}</div>`, 'err'); }
+    }
+
+    function populateCurrencies() {
+      const options = currencies.map((c) => `<option value="${c.code}">${c.code} - ${c.name}</option>`).join('');
+      document.getElementById('fromCurrency').innerHTML = options;
+      document.getElementById('toCurrency').innerHTML = options;
+      document.getElementById('fromCurrency').value = 'USD';
+      document.getElementById('toCurrency').value = 'LKR';
+    }
+
+    function formatDate(value) { return value ? new Date(value).toLocaleString() : new Date().toLocaleString(); }
+
+    async function convertCurrency() {
+      const amount = document.getElementById('amount').value;
+      const fromCurrency = document.getElementById('fromCurrency').value;
+      const toCurrency = document.getElementById('toCurrency').value;
+      document.getElementById('result').innerHTML = 'Processing...';
+      try {
+        const response = await fetch(`/api/convert?amount=${amount}&fromCurrency=${fromCurrency}&toCurrency=${toCurrency}`, { method: 'POST' });
+        const data = await response.json();
+        const convertedAmount = data.lkrAmount ?? data.convertedAmount ?? null;
+        if (convertedAmount != null) {
+          document.getElementById('result').innerHTML = `
+            <strong>${Number(convertedAmount).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${toCurrency}</strong>
+            <div>USD: ${Number(data.usdAmount ?? amount).toLocaleString()}</div>
+            <div>Rate: ${data.exchangeRate ? Number(data.exchangeRate).toFixed(4) : 'n/a'}</div>
+            <div>Date: ${formatDate(data.conversionDate)}</div>`;
+          return;
+        }
+      } catch (e) { console.error(e); }
+      document.getElementById('result').innerHTML = 'Unable to calculate conversion right now.';
+    }
+
+    async function checkStatus() {
+      const usdAmount = document.getElementById('statusAmount').value;
+      try {
+        const response = await fetch(`/api/currency/rate-status?usdAmount=${usdAmount}`);
+        document.getElementById('statusCard').textContent = await response.text();
+      } catch (e) { document.getElementById('statusCard').textContent = 'Unable to fetch status.'; }
+    }
+
+    async function filterHistory() {
+      const currency = document.getElementById('filterCurrency').value;
+      try {
+        const response = await fetch(`/api/currency/history/filter?currency=${currency}`);
+        const data = await response.json();
+        const tbody = document.getElementById('historyTableBody');
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="muted">No matching records.</td></tr>'; return; }
+        tbody.innerHTML = data.map((row) => `
+          <tr>
+            <td>${Number(row.usdAmount ?? 0).toLocaleString()}</td>
+            <td>${Number(row.exchangeRate ?? 0).toFixed(4)}</td>
+            <td>${Number(row.lkrAmount ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+            <td>${row.currencyFrom ?? ''}</td>
+            <td>${row.currencyTo ?? ''}</td>
+            <td>${formatDate(row.conversionDate)}</td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="6">Unable to load history.</td></tr>';
+      }
+    }
+
+    document.getElementById('loginButton').addEventListener('click', () => { window.location.href = `${API_BASE}/oauth2/authorization/google`; });
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try { await apiFetch('/logout', { method: 'POST' }); } finally { window.location.href = '/'; }
+    });
+    document.getElementById('convertButton').addEventListener('click', convertTemperature);
+    document.getElementById('historyButton').addEventListener('click', loadTempHistory);
+    document.getElementById('safetyButton').addEventListener('click', runSafetyCheck);
+    document.getElementById('clearButton').addEventListener('click', () => {
+      document.getElementById('value').value = '';
+      document.getElementById('safetyValue').value = '';
+    });
+    document.getElementById('convertBtn').addEventListener('click', convertCurrency);
+    document.getElementById('checkStatusBtn').addEventListener('click', checkStatus);
+    document.getElementById('filterHistoryBtn').addEventListener('click', filterHistory);
+    document.getElementById('swapBtn').addEventListener('click', () => {
+      const from = document.getElementById('fromCurrency');
+      const to = document.getElementById('toCurrency');
+      const temp = from.value; from.value = to.value; to.value = temp;
+      convertCurrency();
+    });
+
+    (async () => {
+      await loadConfig();
+      populateCurrencies();
+      const loginStatus = new URLSearchParams(window.location.search).get('login');
+      if (loginStatus === 'error') {
+        setLoggedOutState();
+        document.getElementById('authStatus').textContent = 'Google sign-in failed. Please try again.';
+      } else {
+        await refreshAuth();
+      }
+      checkStatus();
+      filterHistory();
+    })();
+  </script>
+</body>
+</html>
